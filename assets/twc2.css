@@ -1039,3 +1039,16 @@ body.home .sticky-cta,body.home .whatsapp-widget{display:none!important}
 .t2-sec.t2-goldbg .t2-cta-text{font-size:20px;color:#C7D5D8;max-width:52ch}
 .t2-sec.t2-goldbg .t2-btn,.t2-sec.t2-goldbg .t2-btn-navy{background:linear-gradient(135deg,#66FCF1,#45C7BF);color:#06201D!important;box-shadow:0 0 0 1px rgba(102,252,241,.35),0 10px 34px -10px rgba(102,252,241,.6)}
 @media(max-width:700px){.t2-sec.t2-goldbg{padding:64px 0}.t2-sec.t2-goldbg blockquote{max-width:none}}
+
+/* 3.8.0: balanced proportions. Wide hero and header, slightly narrower body, panels framing both. */
+@media(min-width:1024px){
+.t2-wrap,.t2-panel-in,.t2-legacy-toggle>summary,.content-section>.container,.knowledge-hub-section>.container{max-width:min(1300px,88vw)}
+.t2-hdr-in,.t2-ftr-in,.t2-sec.t2-hero>.t2-wrap,.t2-pagehead>.t2-wrap{max-width:min(1380px,92vw)}
+.single-post .t2-pagehead .t2-wrap,.t2-wrap.t2-post-layout{max-width:min(1180px,88vw)}
+.t2-wrap.t2-narrow{max-width:880px}
+.t2-sec.t2-goldbg>.t2-wrap.t2-narrow{max-width:min(1100px,86vw)}
+.t2-stats .t2-stats-row{max-width:min(1240px,84vw)}
+.t2-sec.t2-white,.t2-sec.t2-goldbg,.t2-sec.t2-navy:not(.t2-hero):not(.t2-formpage){width:min(1460px,calc(100% - 48px));margin:24px auto}
+.t2-wrap,.t2-hdr-in,.t2-ftr-in{padding-left:32px;padding-right:32px}
+}
+@media(min-width:1500px){.t2 h1{font-size:clamp(60px,4.6vw,84px)}.t2-lead{font-size:19px}}
