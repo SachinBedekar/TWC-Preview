@@ -531,6 +531,8 @@
 		var audit = document.querySelector('.t2-nav-cta'), calc = document.getElementById('calculator'), tel = document.querySelector('.t2-nav-phone');
 		if (audit) { QUICK.push({ t: 'Get a free growth audit', u: audit.getAttribute('href'), g: 'Start here' }); }
 		if (calc) { QUICK.push({ t: 'Open the calculator on this page', u: '#calculator', g: 'Start here' }); }
+		var allc = document.querySelector('.t2-nav-calc');
+		if (allc) { QUICK.push({ t: 'Open all eight calculators', u: allc.getAttribute('href'), g: 'Start here' }); }
 		if (tel) { QUICK.push({ t: 'Call ' + tel.textContent.trim(), u: tel.getAttribute('href'), g: 'Start here' }); }
 		return QUICK;
 	}
@@ -806,4 +808,47 @@
 		icons(); phoneCta(); reveal();
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go); } else { go(); }
+}());
+
+
+/* 3.3.0: AIDA orb that walks through the funnel */
+(function () {
+	'use strict';
+	function aida() {
+		var out = document.querySelector('.t2-funnel-out'), steps = document.querySelectorAll('.t2-funnel-step');
+		if (!out || steps.length < 3 || document.querySelector('.t2-aida')) { return; }
+		var side = document.createElement('div'), orb = document.createElement('div');
+		side.className = 't2-funnel-side';
+		out.parentNode.insertBefore(side, out);
+		orb.className = 't2-aida';
+		orb.innerHTML = '<div class="t2-aida-orb" aria-hidden="true"><span class="t2-aida-dot"></span><span class="t2-aida-word"><b>A</b><b>I</b><b>D</b><b>A</b></span></div><span class="t2-aida-cap">Model integration</span><div class="t2-aida-steps"><span>Attention</span><i>&middot;</i><span>Interest</span><i>&middot;</i><span>Desire</span><i>&middot;</i><span>Action</span></div>';
+		side.appendChild(orb); side.appendChild(out);
+		var letters = orb.querySelectorAll('.t2-aida-word b'), words = orb.querySelectorAll('.t2-aida-steps span'), map = [0, 1, 1, 2], n = 0, auto = true, timer = 0, self = false;
+		function show(i) {
+			Array.prototype.forEach.call(letters, function (l, k) { l.classList.toggle('on', k === i); });
+			Array.prototype.forEach.call(words, function (w, k) { w.classList.toggle('on', k === i); });
+		}
+		function tick() {
+			show(n);
+			var st = steps[map[n]];
+			if (st && st.getAttribute('aria-pressed') !== 'true') { self = true; st.click(); self = false; }
+			n = (n + 1) % 4;
+		}
+		Array.prototype.forEach.call(steps, function (st, k) {
+			st.addEventListener('click', function () {
+				if (self) { return; }
+				auto = false; window.clearInterval(timer); /* the visitor took over */
+				show(k === 0 ? 0 : k === 1 ? 1 : 3);
+			});
+		});
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { show(0); return; }
+		tick();
+		var sec = out.closest ? out.closest('section') : null;
+		function start() { if (auto && !timer) { timer = window.setInterval(tick, 2400); } }
+		function stop() { window.clearInterval(timer); timer = 0; }
+		if (sec && window.IntersectionObserver) {
+			new IntersectionObserver(function (e) { if (e[0].isIntersecting) { start(); } else { stop(); } }, { threshold: 0.25 }).observe(sec);
+		} else { start(); }
+	}
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', aida); } else { aida(); }
 }());
