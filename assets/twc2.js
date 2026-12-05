@@ -852,3 +852,28 @@
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', aida); } else { aida(); }
 }());
+
+
+/* 3.5.0: calculator groups (by industry, by service) */
+(function () {
+	'use strict';
+	function go() {
+		Array.prototype.forEach.call(document.querySelectorAll('.t2-calc-sec'), function (sec) {
+			var groups = sec.querySelectorAll('[data-calc-group]'), rows = sec.querySelectorAll('.t2-calc-tabs[data-group]'), last = {};
+			if (!groups.length) { return; }
+			Array.prototype.forEach.call(sec.querySelectorAll('[data-calc-tab]'), function (tab) {
+				tab.addEventListener('click', function () { var row = tab.parentNode; if (row && row.getAttribute('data-group')) { last[row.getAttribute('data-group')] = tab; } });
+			});
+			Array.prototype.forEach.call(groups, function (g) {
+				g.addEventListener('click', function () {
+					var key = g.getAttribute('data-calc-group');
+					Array.prototype.forEach.call(groups, function (o) { o.setAttribute('aria-selected', o === g ? 'true' : 'false'); });
+					Array.prototype.forEach.call(rows, function (r) { r.hidden = r.getAttribute('data-group') !== key; });
+					var row = sec.querySelector('.t2-calc-tabs[data-group="' + key + '"]'), tab = last[key] || (row && row.querySelector('[data-calc-tab]'));
+					if (tab) { tab.click(); }
+				});
+			});
+		});
+	}
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go); } else { go(); }
+}());

@@ -1000,3 +1000,13 @@ body.home .sticky-cta,body.home .whatsapp-widget{display:none!important}
 .sticky-cta-btn{background:linear-gradient(135deg,#66FCF1,#45C7BF)!important;color:#06201D!important}
 /* the Click to Chat plugin already shows a WhatsApp button: hide the two older ones */
 .whatsapp-widget,.t2-wa{display:none!important}
+
+/* 3.5.0: calculators split by industry and by service */
+.t2-calc-nav{display:flex;flex-direction:column;gap:16px;align-items:flex-start;margin-bottom:32px}
+.t2-calc-groups{display:inline-flex;padding:5px;border-radius:999px;background:#0A0E11;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.t2-calc-groups button{min-height:46px;padding:10px 26px;border:0;border-radius:999px;background:transparent;color:#C7D5D8;font:600 16px/1.2 var(--t2-sans);cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+.t2-calc-groups button[aria-selected="true"]{background:linear-gradient(135deg,#66FCF1,#45C7BF);color:#06201D;box-shadow:0 8px 26px -8px rgba(102,252,241,.7)}
+.t2-calc-groups button:focus-visible{outline:2px solid #66FCF1;outline-offset:2px}
+.t2-calc-nav .t2-calc-tabs{margin:0}
+.t2-calc-nav .t2-calc-tabs[hidden]{display:none}
+@media(max-width:480px){.t2-calc-groups{width:100%}.t2-calc-groups button{flex:1;padding:10px 12px;font-size:15px}}
