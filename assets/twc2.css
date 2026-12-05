@@ -1127,3 +1127,18 @@ body.home .sticky-cta,body.home .whatsapp-widget{display:none!important}
 .t2-upd-t{grid-column:1/-1;font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){.t2-upd-list a{transition:none}}
+
+/* updates: top menu link and footer line */
+.t2-nav-calc sup{display:none}
+.t2-nav-upd sup{margin-left:6px;padding:2px 6px;border-radius:999px;background:#66FCF1;color:#06201D;font:700 10px/1 var(--t2-sans);vertical-align:2px}
+@media(min-width:1024px) and (max-width:1320px){.t2-nav-upd sup{display:none}}
+.t2-ftr-upd{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;padding:0 0 28px;margin:0 0 36px;border-bottom:1px solid rgba(255,255,255,.09)}
+.t2-ftr-upd-l{font:600 13px/1.4 var(--t2-sans);color:#66FCF1;white-space:nowrap}
+.t2-ftr .t2-ftr-upd-t{flex:1 1 320px;font:600 17px/1.35 var(--t2-serif);color:#EAF2F3;text-decoration:none}
+.t2-ftr .t2-ftr-upd-t:hover{color:#66FCF1}
+.t2-ftr .t2-ftr-upd-m{font:600 14px/1.4 var(--t2-sans);color:#EAF2F3;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+@media(min-width:1024px){.t2-nav .t2-nav-phone{display:none}}
+@media(min-width:1024px) and (max-width:1420px){.t2-nav{gap:4px 13px;font-size:14px}.t2-nav-upd sup,.t2-find kbd{display:none}}
+@media(min-width:1024px) and (max-width:1160px){.t2-nav{gap:4px 8px;font-size:13px}.t2-hdr .t2-btn{padding-left:14px;padding-right:14px;font-size:13px}}
+@media(min-width:1024px) and (max-width:1090px){.t2-nav{gap:4px 4px;font-size:12.5px}.t2-nav .t2-nav-link{padding-left:4px;padding-right:4px}.t2-hdr .t2-btn{padding-left:11px;padding-right:11px}.t2-find{padding:6px 8px}}
+@media(min-width:1024px) and (max-width:1090px){.t2-nav .t2-nav-calc{display:none}}
