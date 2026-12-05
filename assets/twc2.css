@@ -1052,3 +1052,6 @@ body.home .sticky-cta,body.home .whatsapp-widget{display:none!important}
 .t2-wrap,.t2-hdr-in,.t2-ftr-in{padding-left:32px;padding-right:32px}
 }
 @media(min-width:1500px){.t2 h1{font-size:clamp(60px,4.6vw,84px)}.t2-lead{font-size:19px}}
+
+/* 3.9.0: brand names in the hero proof card keep their own capitalisation */
+.t2-result-tag{text-transform:none;letter-spacing:.02em;font-size:14px}
