@@ -1055,3 +1055,36 @@ body.home .sticky-cta,body.home .whatsapp-widget{display:none!important}
 
 /* 3.9.0: brand names in the hero proof card keep their own capitalisation */
 .t2-result-tag{text-transform:none;letter-spacing:.02em;font-size:14px}
+
+/* 3.10.0: alignment pass. One content edge for header, hero, sections, older sections and footer. */
+@media(min-width:1024px){
+.t2-wrap,.t2-hdr-in,.t2-ftr-in,.t2-panel-in,.t2-legacy-toggle>summary,.t2-sec.t2-hero>.t2-wrap,.t2-pagehead>.t2-wrap,.single-post .t2-pagehead .t2-wrap,.t2-wrap.t2-post-layout,.t2-sec.t2-goldbg>.t2-wrap.t2-narrow,.t2-stats .t2-stats-row{max-width:min(1300px,88vw);width:100%;margin-left:auto;margin-right:auto;padding-left:32px;padding-right:32px;box-sizing:border-box}
+.content-section>.container,.knowledge-hub-section>.container{max-width:min(1300px,88vw);width:100%;margin-left:auto;margin-right:auto;padding-left:32px;padding-right:32px;box-sizing:border-box}
+.t2-stats .t2-stats-row{padding:34px 44px!important;max-width:min(1236px,calc(88vw - 64px))}
+}
+@media(min-width:1024px){
+.container{max-width:min(1300px,88vw)!important;width:100%!important;margin-left:auto;margin-right:auto;padding-left:32px!important;padding-right:32px!important;box-sizing:border-box}
+/* reading blocks start on the same left edge as everything else, with a comfortable line length */
+.t2-wrap.t2-narrow{max-width:min(1300px,88vw)}
+.t2-wrap.t2-narrow>*{max-width:880px}
+.t2-sec.t2-goldbg>.t2-wrap.t2-narrow>*{max-width:1040px}
+}
+@media(max-width:1023px){
+.t2-ftr-in{padding-left:20px;padding-right:20px}
+.container,.content-section>.container,.knowledge-hub-section>.container{width:100%!important;max-width:none!important;padding-left:20px!important;padding-right:20px!important;box-sizing:border-box}
+}
+@media(max-width:900px){
+/* panels sit 8px in from the screen edge: trim their inner padding so text lines up with the header and hero */
+.t2-sec.t2-white>.t2-wrap,.t2-sec.t2-goldbg>.t2-wrap,.t2-sec.t2-navy:not(.t2-hero):not(.t2-formpage)>.t2-wrap{padding-left:12px;padding-right:12px}
+.t2-legacy-toggle>summary{padding-left:20px;padding-right:20px}
+}
+.t2-calc-tabs{display:flex;flex-wrap:wrap;gap:8px;max-width:100%;overflow:visible}
+@media(max-width:900px){.t2-sec.t2-goldbg>.t2-wrap.t2-narrow,.t2-sec.t2-goldbg.t2-cta>.t2-wrap{padding-left:12px!important;padding-right:12px!important;max-width:none!important}}
+/* pages drawn by the TWC Programmatic Pages plugin and the older blog layout (industry + service, glossary): same typefaces as the rest of the site. Their centred layout is kept as designed. */
+:root{--font-display:'Sora',system-ui,sans-serif;--font-main:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--font-data:'Instrument Sans',system-ui,sans-serif}
+[class*="twc-ind"] h1,[class*="twc-ind"] h2,[class*="twc-ind"] h3,[class*="twc-ind"] h4,.hero-title,.cta-section h2,.blog-layout h1,.blog-layout h2,.blog-layout h3,.article-content h2,.article-content h3,.post-title,.t2-calc-sec h2{font-family:'Sora',system-ui,sans-serif!important;letter-spacing:-.03em!important}
+.hero-title,.post-title{font-weight:650!important;line-height:1.06!important}
+.twc-ind__hero{background:#0A0E11!important;background-image:radial-gradient(900px 520px at 50% 0%,rgba(69,162,158,.3) 0%,rgba(69,162,158,0) 62%)!important}
+.challenge-card,.twc-ind__faq,.sidebar-widget,.author-bio-card{background:#11171B!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:18px!important}
+.step-number{background:linear-gradient(135deg,#66FCF1,#45C7BF)!important;color:#06201D!important}
+.t2-calc-sec h2{font-weight:650!important;line-height:1.06!important;color:#EAF2F3}
