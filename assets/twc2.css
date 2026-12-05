@@ -1088,3 +1088,22 @@ body.home .sticky-cta,body.home .whatsapp-widget{display:none!important}
 .challenge-card,.twc-ind__faq,.sidebar-widget,.author-bio-card{background:#11171B!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:18px!important}
 .step-number{background:linear-gradient(135deg,#66FCF1,#45C7BF)!important;color:#06201D!important}
 .t2-calc-sec h2{font-weight:650!important;line-height:1.06!important;color:#EAF2F3}
+
+/* 3.11.0: readability pass. Every text and background pair checked across the site. */
+.twc-ind-links .grid-3-col>*,.twc-ind-links .case-study-card,.case-study-card{background:#11171B!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:18px!important;padding:28px!important;color:#EAF2F3!important;box-shadow:none!important}
+.twc-ind-links .grid-3-col>*:hover,.case-study-card:hover{background:#141C21!important;border-color:rgba(102,252,241,.5)!important;box-shadow:0 24px 60px -24px rgba(102,252,241,.35)!important;transform:translateY(-4px)!important}
+.twc-ind-links h3,.twc-ind-links h3 a,.case-study-card h3{color:#EAF2F3!important}
+.twc-ind-links p,.case-study-card p{color:#9BABAF!important}
+.twc-ind-links .card-badge span,.case-study-card .card-badge span,.twc-ind-links .stat-label,.case-study-card .stat-label{color:#66FCF1!important}
+.twc-ind-links .section-header,.twc-ind-links .section-title{text-align:left!important;margin-left:0!important}
+.twc-ind-links .section-title{color:#EAF2F3!important;font-family:var(--t2-serif)!important}
+.twc-ind-links .section-title .text-gradient{background:linear-gradient(90deg,#66FCF1,#45A29E)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+/* callout boxes written into articles with their own light backgrounds */
+.t2-prose .key-takeaway,.t2-prose .pro-tip,.t2-prose .key-takeaways,.t2-prose div[style*="background"],.t2-prose p[style*="background"],.t2-prose blockquote[style*="background"],.article-content div[style*="background"]{background:#0E2227!important;border-left-color:#66FCF1!important;border-color:rgba(102,252,241,.35);color:#DCE7E9!important;border-radius:0 12px 12px 0}
+.t2-prose .key-takeaway *,.t2-prose .pro-tip *,.t2-prose div[style*="background"] *,.article-content div[style*="background"] *{color:inherit}
+.t2-prose .key-takeaway strong,.t2-prose .pro-tip strong,.t2-prose div[style*="background"] strong{color:#66FCF1!important}
+.t2-prose td[style*="background"],.t2-prose th[style*="background"],.t2-prose tr[style*="background"]{background:#161E23!important;color:#EAF2F3!important}
+.t2-logo-tile span{color:#42555A}
+.t2-skip,.t2-skip:focus{color:#06201D!important;background:#66FCF1!important}
+.page-title,[class*="glossary"] h1,[class*="glossary"] h2,[class*="glossary"] h3,.hero-text h1{font-family:'Sora',system-ui,sans-serif!important;letter-spacing:-.03em!important}
+.twc-ind-links .grid-3-col{align-items:stretch!important}.twc-ind-links .case-study-card{height:auto!important}
