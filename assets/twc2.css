@@ -1010,3 +1010,17 @@ body.home .sticky-cta,body.home .whatsapp-widget{display:none!important}
 .t2-calc-nav .t2-calc-tabs{margin:0}
 .t2-calc-nav .t2-calc-tabs[hidden]{display:none}
 @media(max-width:480px){.t2-calc-groups{width:100%}.t2-calc-groups button{flex:1;padding:10px 12px;font-size:15px}}
+
+/* 3.6.0: wider layout, smaller side margins */
+@media(min-width:1024px){
+.t2-wrap,.t2-hdr-in,.t2-ftr-in,.t2-panel-in,.t2-legacy-toggle>summary,.content-section>.container,.knowledge-hub-section>.container{max-width:min(1600px,94vw)}
+.t2-wrap.t2-narrow{max-width:900px}
+.t2-wrap.t2-post-layout,.single-post .t2-pagehead .t2-wrap{max-width:min(1240px,94vw)}
+.t2-post-layout{justify-content:space-between}
+.t2-post-layout .t2-prose{flex:1 1 640px;max-width:840px}
+.t2-stats .t2-stats-row{max-width:min(1536px,90vw)}
+.t2-sec.t2-white,.t2-sec.t2-goldbg,.t2-sec.t2-navy:not(.t2-hero):not(.t2-formpage){width:min(1760px,calc(100% - 28px))}
+.t2-wrap,.t2-hdr-in,.t2-ftr-in{padding-left:28px;padding-right:28px}
+.t2-case{max-width:none}
+}
+@media(min-width:1500px){.t2 h1{font-size:clamp(64px,5.2vw,96px)}.t2-lead{font-size:20px}.t2-cards-3 .t2-card{flex:1 1 340px}}
