@@ -982,3 +982,21 @@ body.home .sticky-cta,body.home .whatsapp-widget{display:none!important}
 @media(prefers-reduced-motion:reduce){.t2-aida-orb,.t2-aida-orb::before,.t2-aida-dot{animation:none}}
 @media(min-width:1024px) and (max-width:1600px){.t2-nav .t2-nav-phone{display:none}}
 @media(min-width:1024px) and (max-width:1240px){.t2-nav{gap:4px 13px;font-size:14px}.t2-nav-calc sup,.t2-find kbd{display:none}}
+
+/* 3.4.0: the older sections above the footer (Science of Scale, philosophy, FAQ) match the dark design; one WhatsApp button */
+:root{--bg-body:#0A0E11;--bg-surface:#11171B;--bg-surface-glass:rgba(17,23,27,.8);--bg-surface-hover:#161E23;--text-secondary:#C7D5D8;--text-muted:#9BABAF;--text-inverse:#06201D;--accent-primary:#66FCF1;--accent-secondary:#45A29E;--accent-hover:#45A29E}
+.content-section,.knowledge-hub-section{background:#0A0E11!important;font-family:var(--t2-sans)}
+.content-section h2,.content-section h3,.content-section h4,.knowledge-hub-section h2,.knowledge-hub-section h3,.section-title,.knowledge-hub-title{font-family:var(--t2-serif)!important;letter-spacing:-.03em}
+.content-section h2,.section-title,.knowledge-hub-title{font-weight:650!important;font-size:clamp(30px,3.8vw,50px)!important;line-height:1.06!important;color:#EAF2F3!important}
+.content-section h3{font-weight:600!important;color:#66FCF1!important}
+.content-section .text-gradient,.section-title .text-gradient,.section-title span,.knowledge-hub-title span{background:linear-gradient(90deg,#66FCF1,#45A29E)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+.science-card,.content-section .faq-item,.content-section .glass-card,.content-section .card{background:#11171B!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:18px!important;transition:transform .2s,box-shadow .2s}
+.science-card:hover{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(102,252,241,.5),0 24px 60px -24px rgba(102,252,241,.35)}
+.content-section p,.knowledge-hub-section p,.content-section li{color:#C7D5D8}
+.content-section a:not(.t2-btn):not(.btn),.knowledge-hub-section a{color:#66FCF1}
+[style*="198, 154, 60"]{background:rgba(102,252,241,.06)!important;border-color:rgba(102,252,241,.2)!important}
+[style*="rgba(14, 27, 51"]{background:#0A0E11!important}
+.sticky-cta{background:rgba(10,14,17,.92)!important;border-color:rgba(102,252,241,.2)!important}
+.sticky-cta-btn{background:linear-gradient(135deg,#66FCF1,#45C7BF)!important;color:#06201D!important}
+/* the Click to Chat plugin already shows a WhatsApp button: hide the two older ones */
+.whatsapp-widget,.t2-wa{display:none!important}
