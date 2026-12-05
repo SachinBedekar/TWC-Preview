@@ -494,3 +494,222 @@
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go); } else { go(); }
 }());
+
+
+/* 3.0.0: site search palette, growth memo, currency switch, hero light */
+(function () {
+	'use strict';
+	var each = function (l, f) { Array.prototype.forEach.call(l, f); };
+	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+	function overlay(cls, label) {
+		var prev = document.activeElement, ov = document.createElement('div');
+		ov.className = 't2-ov ' + cls;
+		ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', label);
+		function close() { document.removeEventListener('keydown', key, true); ov.remove(); document.documentElement.style.overflow = ''; if (prev && prev.focus) { prev.focus(); } }
+		function key(e) {
+			if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+			if (e.key === 'Tab') {
+				var f = ov.querySelectorAll('a[href],button,input');
+				if (!f.length) { return; }
+				if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+				else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+			}
+		}
+		ov.addEventListener('mousedown', function (e) { if (e.target === ov) { close(); } });
+		document.addEventListener('keydown', key, true);
+		document.documentElement.style.overflow = 'hidden';
+		document.body.appendChild(ov);
+		ov.t2close = close;
+		return ov;
+	}
+
+	/* ----- search palette ----- */
+	var data = null, loading = false, openPal = null;
+	var QUICK = [];
+	function quick() {
+		if (QUICK.length) { return QUICK; }
+		var audit = document.querySelector('.t2-nav-cta'), calc = document.getElementById('calculator'), tel = document.querySelector('.t2-nav-phone');
+		if (audit) { QUICK.push({ t: 'Get a free growth audit', u: audit.getAttribute('href'), g: 'Start here' }); }
+		if (calc) { QUICK.push({ t: 'Open the calculator on this page', u: '#calculator', g: 'Start here' }); }
+		if (tel) { QUICK.push({ t: 'Call ' + tel.textContent.trim(), u: tel.getAttribute('href'), g: 'Start here' }); }
+		return QUICK;
+	}
+	function load(cb) {
+		if (data) { cb(); return; }
+		if (loading || !window.twc2Search) { return; }
+		loading = true;
+		fetch(window.twc2Search, { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (j) { data = j; cb(); }).catch(function () { data = []; cb(); });
+	}
+	function search(q) {
+		var words = q.toLowerCase().split(/\s+/).filter(Boolean);
+		if (!words.length) { return quick().concat((data || []).filter(function (d) { return d.g === 'Services' || d.g === 'Industries'; }).slice(0, 9)); }
+		var res = [];
+		(data || []).concat(quick()).forEach(function (d) {
+			var t = d.t.toLowerCase(), k = (d.k || '').toLowerCase(), score = 0, ok = true;
+			words.forEach(function (w) {
+				var i = t.indexOf(w);
+				if (i >= 0) { score += (i === 0 || t.charAt(i - 1) === ' ') ? 10 : 6; }
+				else if (k.indexOf(w) >= 0) { score += 2; }
+				else { ok = false; }
+			});
+			if (ok) { res.push({ d: d, s: score + ({ Services: 3, Industries: 3, 'Case studies': 2 }[d.g] || 0) }); }
+		});
+		res.sort(function (a, b) { return b.s - a.s || a.d.t.length - b.d.t.length; });
+		return res.slice(0, 14).map(function (r) { return r.d; });
+	}
+	function mark(t, q) {
+		var out = esc(t);
+		q.split(/\s+/).filter(Boolean).forEach(function (w) {
+			out = out.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![^<]*>)', 'ig'), '<mark>$1</mark>');
+		});
+		return out;
+	}
+	function palette() {
+		if (openPal) { return; }
+		var ov = overlay('t2-ov-pal', 'Search the site');
+		openPal = ov;
+		var close0 = ov.t2close;
+		ov.t2close = function () { openPal = null; close0(); };
+		ov.innerHTML = '<div class="t2-pal"><div class="t2-pal-top"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input type="text" placeholder="Search services, industries, case studies, guides" aria-label="Search" autocomplete="off" spellcheck="false"><button type="button">Esc</button></div><div class="t2-pal-list" role="listbox"></div><div class="t2-pal-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd>move</span><span><kbd>Enter</kbd>open</span><span><kbd>Esc</kbd>close</span></div></div>';
+		var input = ov.querySelector('input'), list = ov.querySelector('.t2-pal-list'), on = 0, items = [];
+		ov.querySelector('.t2-pal-top button').addEventListener('click', function () { ov.t2close(); });
+		new MutationObserver(function () { if (!document.body.contains(ov)) { openPal = null; } }).observe(document.body, { childList: true });
+		function render() {
+			var q = input.value.trim(), res = search(q), html = '', last = '';
+			items = res;
+			if (!res.length) { list.innerHTML = '<p class="t2-pal-none">' + (data ? 'Nothing matches that. Try a service, an industry or a client name.' : 'Loading the index.') + '</p>'; return; }
+			if (on >= res.length) { on = 0; }
+			res.forEach(function (d, i) {
+				if (d.g !== last) { html += '<div class="t2-pal-g">' + esc(d.g) + '</div>'; last = d.g; }
+				html += '<a role="option" href="' + esc(d.u) + '" data-i="' + i + '"' + (i === on ? ' class="on" aria-selected="true"' : '') + '><span>' + mark(d.t, q) + '</span>' + (d.n ? '<small>' + esc(d.n) + '</small>' : '') + '</a>';
+			});
+			list.innerHTML = html;
+			var cur = list.querySelector('a.on');
+			if (cur && cur.scrollIntoView) { cur.scrollIntoView({ block: 'nearest' }); }
+		}
+		input.addEventListener('input', function () { on = 0; render(); });
+		input.addEventListener('keydown', function (e) {
+			if (e.key === 'ArrowDown') { e.preventDefault(); on = Math.min(on + 1, items.length - 1); render(); }
+			else if (e.key === 'ArrowUp') { e.preventDefault(); on = Math.max(on - 1, 0); render(); }
+			else if (e.key === 'Enter' && items[on]) { e.preventDefault(); var u = items[on].u; ov.t2close(); window.location.href = u; }
+		});
+		list.addEventListener('click', function (e) { var a = e.target.closest ? e.target.closest('a') : null; if (a && a.getAttribute('href').charAt(0) === '#') { ov.t2close(); } });
+		render(); load(render);
+		input.focus();
+	}
+
+	/* ----- currency switch on calculators ----- */
+	var RATE = { INR: 1, AED: 0.044, GBP: 0.0095, USD: 0.012 }, SYM = { INR: '₹', AED: 'AED ', GBP: '£', USD: '$' };
+	function nice(x) {
+		if (x <= 0) { return 1; }
+		var p = Math.pow(10, Math.floor(Math.log(x) / Math.LN10)), f = x / p;
+		return (f < 1.5 ? 1 : f < 2.25 ? 2 : f < 3.75 ? 2.5 : f < 7.5 ? 5 : 10) * p;
+	}
+	function setCur(box, to) {
+		var from = box.getAttribute('data-cur');
+		if (from === to || !RATE[to] || !RATE[from]) { return; }
+		var f = RATE[to] / RATE[from];
+		each(box.querySelectorAll('input[data-k]'), function (i) {
+			if (!i.getAttribute('data-pre')) { return; }
+			if (!i.t2base) { i.t2base = { cur: from, min: +i.min, max: +i.max, step: +i.step, value: +i.value }; }
+			var b = i.t2base, g = RATE[to] / RATE[b.cur], pos = (+i.value - +i.min) / ((+i.max - +i.min) || 1);
+			var step = b.cur === to ? b.step : nice(b.step * g), min = b.cur === to ? b.min : Math.max(step, Math.round(b.min * g / step) * step), max = b.cur === to ? b.max : Math.max(min + step, Math.round(b.max * g / step) * step);
+			i.step = step; i.min = min; i.max = max;
+			i.value = Math.round((min + pos * (max - min)) / step) * step;
+			i.setAttribute('data-pre', SYM[to]);
+		});
+		box.setAttribute('data-cur', to); box.setAttribute('data-sym', SYM[to]);
+		var first = box.querySelector('input[data-k]');
+		if (first) { first.dispatchEvent(new Event('input', { bubbles: true })); }
+		each(box.querySelectorAll('.t2-cur button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-c') === to ? 'true' : 'false'); });
+	}
+	function curSwitch(box) {
+		if (!box.querySelector('input[data-pre]:not([data-pre=""])')) { return; }
+		var host = box.querySelector('.t2-calc-inputs .t2-body') || box.querySelector('.t2-calc-inputs h2');
+		if (!host) { return; }
+		var d = document.createElement('div'), cur = box.getAttribute('data-cur');
+		d.className = 't2-cur'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Currency');
+		d.innerHTML = '<span>Currency</span>' + ['INR', 'AED', 'GBP', 'USD'].map(function (c) { return '<button type="button" data-c="' + c + '" aria-pressed="' + (c === cur ? 'true' : 'false') + '">' + c + '</button>'; }).join('');
+		host.parentNode.insertBefore(d, host.nextSibling);
+		d.addEventListener('click', function (e) { var c = e.target.getAttribute('data-c'); if (c) { setCur(box, c); } });
+	}
+
+	/* ----- one-page growth memo ----- */
+	var MOVES = {
+		hotel: ['Fix the booking path on your own site: speed, the rate shown against OTAs, and the handover to the booking engine.', 'Win the searches that already name you, where OTAs currently sit above your own site.', 'Track direct room nights and revenue each month, so the shift away from OTAs is a number and not a feeling.'],
+		bfsi: ['Give every product query a compliant page: product, comparison and calculator pages with wording your compliance team has cleared.', 'Optimise campaigns to funded accounts that pass KYC, not to form fills.', 'Get your products into the answers people now ask AI assistants for.'],
+		education: ['Build programme pages around the course, fee and placement searches students actually make.', 'Optimise campaigns to applications and admissions, with counsellor follow-up tracked.', 'Report cost per admission by programme and by campus.'],
+		ecommerce: ['Work out break-even ROAS for each category and stop spend that sits below it.', 'Fix category and product pages for search: structure, speed and product data.', 'Split new-customer revenue from repeat revenue in every report.'],
+		local: ['Complete and verify the Google Business Profile: categories, services, photos and opening hours.', 'Earn new reviews and answer every one on a weekly rhythm.', 'Build location pages and listings with the same name, address and phone everywhere.'],
+		seo: ['Run a technical audit: crawling, indexing, speed and structured data.', 'Rework the pages that already sit closest to page one before writing anything new.', 'Report organic leads and revenue, not rankings.'],
+		paid: ['Audit the account: structure, search terms and spend that never converts.', 'Rebuild conversion tracking so the platforms optimise to qualified leads.', 'Move budget each month toward the lowest cost per qualified lead.'],
+		cro: ['Find where visitors drop out, using funnel data and session recordings.', 'Test the highest-traffic page first: headline, form and proof.', 'Measure the lift in leads or revenue and keep a log of every test.']
+	};
+	function memo(box) {
+		var type = box.getAttribute('data-calc'), title = (box.querySelector('h2') || {}).textContent || 'Your numbers', rows = '', outs = '';
+		each(box.querySelectorAll('.t2-range'), function (r) {
+			var l = r.querySelector('label'), o = r.querySelector('output');
+			if (l && o) { rows += '<dt>' + esc(l.textContent) + '</dt><dd>' + esc(o.textContent) + '</dd>'; }
+		});
+		var labels = box.querySelectorAll('.t2-calc-out .t2-calc-l'), a = box.querySelector('[data-o="a"]'), b = box.querySelector('[data-o="b"]');
+		outs = '<small>' + esc(labels[0] ? labels[0].textContent : '') + '</small><strong>' + esc(a ? a.textContent : '') + '</strong><small>' + esc(labels[1] ? labels[1].textContent : '') + '</small><strong class="b">' + esc(b ? b.textContent : '') + '</strong>';
+		var note = box.querySelector('.t2-calc-out .t2-small'), audit = box.querySelector('.t2-calc-out a.t2-btn');
+		var today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+		var ov = overlay('t2-ov-memo', 'Your one-page growth memo');
+		ov.innerHTML = '<div class="t2-memo"><button type="button" class="t2-memo-x" aria-label="Close">&times;</button>' +
+			'<div class="t2-memo-hd"><b>The White Chalk Media</b><span>Growth memo<br>' + esc(today) + '</span></div>' +
+			'<h2>' + esc(title) + '</h2>' +
+			'<p class="t2-memo-for">Prepared for <input type="text" placeholder="your company name" aria-label="Your company name"></p>' +
+			'<div class="t2-memo-grid"><div><h3>The figures you entered</h3><dl>' + rows + '</dl></div><div><h3>What the maths says</h3><div class="t2-memo-out">' + outs + '</div></div></div>' +
+			'<div class="t2-memo-moves"><h3>The first three things we would do</h3><ol>' + (MOVES[type] || MOVES.seo).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ol></div>' +
+			'<p class="t2-memo-note">these are your numbers, not ours.</p>' +
+			'<div class="t2-memo-ft"><p>' + esc(note ? note.textContent : 'Illustrative estimate.') + ' A free audit replaces these with figures from your own analytics.</p><div class="t2-memo-act"><button type="button" data-print>Save as PDF</button><a href="' + esc(audit ? audit.getAttribute('href') : '#') + '">Get my real numbers</a></div></div></div>';
+		ov.querySelector('.t2-memo-x').addEventListener('click', function () { ov.t2close(); });
+		ov.querySelector('[data-print]').addEventListener('click', function () {
+			document.body.classList.add('t2-printing');
+			var done = function () { document.body.classList.remove('t2-printing'); window.removeEventListener('afterprint', done); };
+			window.addEventListener('afterprint', done);
+			window.print();
+		});
+		ov.querySelector('.t2-memo-for input').focus();
+	}
+	function memoBtn(box) {
+		var out = box.querySelector('.t2-calc-out');
+		if (!out || out.querySelector('.t2-memo-btn')) { return; }
+		var b = document.createElement('button');
+		b.type = 'button'; b.className = 't2-memo-btn'; b.textContent = 'See this as a one-page memo';
+		out.appendChild(b);
+		b.addEventListener('click', function () { memo(box); });
+	}
+
+	/* ----- hero light follows the pointer ----- */
+	function heroLight() {
+		var hero = document.querySelector('.t2-sec.t2-hero');
+		if (!hero || !window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+		var raf = 0;
+		hero.addEventListener('pointermove', function (e) {
+			if (raf) { return; }
+			raf = window.requestAnimationFrame(function () {
+				var r = hero.getBoundingClientRect();
+				hero.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+				hero.style.setProperty('--my', (e.clientY - r.top) + 'px');
+				hero.classList.add('is-lit');
+				raf = 0;
+			});
+		});
+	}
+
+	function go() {
+		each(document.querySelectorAll('[data-t2-find]'), function (b) { b.addEventListener('click', palette); });
+		document.addEventListener('keydown', function (e) {
+			var tag = (e.target.tagName || '').toLowerCase(), typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
+			if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey)) {
+				if (!document.querySelector('[data-t2-find]')) { return; }
+				e.preventDefault(); palette();
+			}
+		});
+		each(document.querySelectorAll('.t2-calc[data-calc]'), function (box) { curSwitch(box); memoBtn(box); });
+		heroLight();
+	}
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go); } else { go(); }
+}());
