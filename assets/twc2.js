@@ -370,3 +370,127 @@
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go); } else { go(); }
 }());
+
+
+/* 2.9.0: client logo drift and the time-zone overlap chart */
+(function () {
+	'use strict';
+	function marquee() {
+		var row = document.querySelector('.t2-clients .t2-logos');
+		if (!row || row.children.length < 6 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+		var wrap = document.createElement('div');
+		wrap.className = 't2-marq';
+		row.parentNode.insertBefore(wrap, row);
+		wrap.appendChild(row);
+		Array.prototype.slice.call(row.children).forEach(function (el) {
+			var c = el.cloneNode(true);
+			c.setAttribute('aria-hidden', 'true');
+			row.appendChild(c);
+		});
+		row.classList.add('is-marquee');
+	}
+	var CITIES = [['London', 'Europe/London'], ['Dubai', 'Asia/Dubai'], ['New York', 'America/New_York'], ['Singapore', 'Asia/Singapore'], ['Sydney', 'Australia/Sydney'], ['Mumbai', 'Asia/Kolkata']];
+	var US = { tz: 'Asia/Kolkata', start: 600, end: 1140 }; /* team hours, 10:00 to 19:00 India time, Monday to Friday */
+	function parts(tz, d) {
+		var o = {};
+		new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour12: false, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
+		return o;
+	}
+	function offset(tz, d) {
+		var p = parts(tz, d);
+		var asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute);
+		return Math.round((asUtc - Math.floor(d.getTime() / 60000) * 60000) / 60000);
+	}
+	function hm(min) {
+		min = ((min % 1440) + 1440) % 1440;
+		var h = Math.floor(min / 60), m = min % 60;
+		return h + ':' + (m < 10 ? '0' : '') + m;
+	}
+	function dur(min) {
+		var h = Math.floor(min / 60), m = min % 60;
+		return (h ? h + (h === 1 ? ' hour' : ' hours') : '') + (h && m ? ' ' : '') + (m ? m + ' minutes' : '');
+	}
+	function segs(a, b) { /* clip [a,b] and its day-shifted copies to 0..1440 */
+		var out = [];
+		[-1440, 0, 1440].forEach(function (s) {
+			var x = Math.max(0, a + s), y = Math.min(1440, b + s);
+			if (y > x) { out.push([x, y]); }
+		});
+		return out;
+	}
+	function tz(box) {
+		if (!window.Intl || !Intl.DateTimeFormat) { return; }
+		var mine;
+		try { mine = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { mine = ''; }
+		if (mine === 'Asia/Calcutta') { mine = 'Asia/Kolkata'; }
+		var list = CITIES.slice(), pick = 0, i;
+		for (i = 0; i < list.length; i++) { if (list[i][1] === mine) { pick = i; } }
+		if (mine && list[pick][1] !== mine) {
+			try { offset(mine, new Date()); list.unshift(['Your time zone', mine]); pick = 0; } catch (e2) { /* unknown zone, keep the list */ }
+		}
+		var btns = box.querySelector('.t2-tz-cities'), chart = box.querySelector('.t2-tz-chart'), sum = box.querySelector('.t2-tz-sum'), live = box.querySelector('.t2-tz-live');
+		chart.innerHTML = '<div class="t2-tz-row t2-tz-you"><b>Your working day<small></small></b><div class="t2-tz-track"></div></div>' +
+			'<div class="t2-tz-row t2-tz-us"><b>Our team in Mumbai<small></small></b><div class="t2-tz-track"></div></div>' +
+			'<div class="t2-tz-row t2-tz-both"><b>Hours we share<small></small></b><div class="t2-tz-track"></div></div>' +
+			'<div class="t2-tz-axis"><div></div><div><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></div><span class="t2-tz-now" hidden></span>';
+		btns.innerHTML = '';
+		list.forEach(function (c, n) {
+			var b = document.createElement('button');
+			b.type = 'button';
+			b.innerHTML = c[0] + '<small></small>';
+			b.setAttribute('aria-pressed', n === pick ? 'true' : 'false');
+			b.addEventListener('click', function () { pick = n; draw(); });
+			btns.appendChild(b);
+		});
+		function bars(row, list2) {
+			var track = chart.querySelector(row + ' .t2-tz-track');
+			track.innerHTML = '';
+			list2.forEach(function (s) {
+				var d = document.createElement('span');
+				d.className = 't2-tz-bar';
+				d.style.left = (s[0] / 14.4) + '%';
+				d.style.width = ((s[1] - s[0]) / 14.4) + '%';
+				track.appendChild(d);
+			});
+		}
+		function draw() {
+			var now = new Date(), city = list[pick], off = offset(city[1], now), offUs = offset(US.tz, now);
+			var a = US.start + off - offUs, b = US.end + off - offUs; /* our hours on the visitor's clock */
+			var you = [[540, 1080]], us = segs(a, b), both = [], shared = 0;
+			us.forEach(function (s) {
+				var x = Math.max(s[0], 540), y = Math.min(s[1], 1080);
+				if (y > x) { both.push([x, y]); shared += y - x; }
+			});
+			bars('.t2-tz-you', you); bars('.t2-tz-us', us); bars('.t2-tz-both', both);
+			chart.querySelector('.t2-tz-you small').textContent = '9:00 to 18:00';
+			chart.querySelector('.t2-tz-us small').textContent = hm(a) + ' to ' + hm(b) + ' your time';
+			chart.querySelector('.t2-tz-both small').textContent = shared ? dur(shared) : 'none in office hours';
+			Array.prototype.forEach.call(btns.children, function (bt, n) {
+				bt.setAttribute('aria-pressed', n === pick ? 'true' : 'false');
+				var p = parts(list[n][1], now);
+				bt.querySelector('small').textContent = (+p.hour % 24) + ':' + p.minute;
+			});
+			var where = city[0] === 'Your time zone' ? 'where you are' : 'in ' + city[0];
+			if (city[1] === US.tz) {
+				sum.innerHTML = 'Same clock as us. <strong>Every working hour is shared.</strong>';
+			} else if (shared) {
+				sum.innerHTML = 'We share <strong>' + dur(shared) + '</strong> of the working day ' + where + ', from ' + hm(both[0][0]) + ' to ' + hm(both[both.length - 1][1]) + '.';
+			} else {
+				sum.innerHTML = 'Office hours ' + where + ' do not overlap with ours, so <strong>we agree a fixed weekly call slot</strong> before work starts.';
+			}
+			var pu = parts(US.tz, now), mu = (+pu.hour % 24) * 60 + (+pu.minute), wk = pu.weekday !== 'Sat' && pu.weekday !== 'Sun', on = wk && mu >= US.start && mu < US.end;
+			live.innerHTML = '<i' + (on ? '' : ' class="off"') + '></i>It is ' + hm(mu) + ' in Mumbai. ' + (on ? 'The team is at work for another ' + dur(US.end - mu) + '.' : 'The team is offline and replies on the next working day.');
+			var pc = parts(city[1], now), mc = (+pc.hour % 24) * 60 + (+pc.minute), line = chart.querySelector('.t2-tz-now'), track = chart.querySelector('.t2-tz-track');
+			line.hidden = false;
+			line.style.left = (track.offsetLeft + track.offsetWidth * mc / 1440) + 'px';
+		}
+		draw();
+		window.setInterval(draw, 30000);
+		window.addEventListener('resize', draw);
+	}
+	function go() {
+		marquee();
+		Array.prototype.forEach.call(document.querySelectorAll('[data-t2-tz]'), tz);
+	}
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go); } else { go(); }
+}());
