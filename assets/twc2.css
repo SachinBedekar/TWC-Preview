@@ -793,6 +793,7 @@ a.t2-card:hover{transform:translateY(-4px);box-shadow:var(--t2-sh)}
 .t2-sec.t2-hero{--mx:78%;--my:8%}
 .t2-sec.t2-hero.is-lit{background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.5px),radial-gradient(520px 420px at var(--mx) var(--my),rgba(110,180,192,.5) 0%,rgba(68,139,152,0) 70%),radial-gradient(900px 560px at -8% 112%,#1a434c 0%,rgba(26,67,76,0) 58%)}
 @media(min-width:1024px){.t2-find span{display:none}.t2-find{padding:8px 10px}.t2-nav{gap:4px 20px}}
+@media(min-width:1024px) and (max-width:1220px){.t2-nav .t2-nav-phone{display:none}}
 @media(max-width:1023px){.t2-nav .t2-find{align-self:flex-start;margin:10px 0}.t2-find kbd{display:none}}
 @media(max-width:700px){.t2-memo{padding:40px 22px 28px}.t2-memo-grid{grid-template-columns:1fr}.t2-ov{padding-top:5vh}.t2-pal-foot{display:none}}
 @media(prefers-reduced-motion:reduce){.t2-ov,.t2-pal,.t2-memo{animation:none}}
