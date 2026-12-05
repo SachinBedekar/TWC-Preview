@@ -1024,3 +1024,18 @@ body.home .sticky-cta,body.home .whatsapp-widget{display:none!important}
 .t2-case{max-width:none}
 }
 @media(min-width:1500px){.t2 h1{font-size:clamp(64px,5.2vw,96px)}.t2-lead{font-size:20px}.t2-cards-3 .t2-card{flex:1 1 340px}}
+
+/* 3.7.0: testimonial and call-to-action bands: dark panel with aqua light instead of a solid aqua block */
+.t2-sec.t2-goldbg{position:relative;overflow:hidden;padding:104px 0;background:#0D1418;background-image:radial-gradient(700px 420px at 12% 0%,rgba(102,252,241,.22) 0%,rgba(102,252,241,0) 62%),radial-gradient(620px 420px at 100% 100%,rgba(69,162,158,.2) 0%,rgba(69,162,158,0) 60%);color:#EAF2F3!important;box-shadow:0 0 0 1px rgba(102,252,241,.22),0 40px 90px -40px rgba(102,252,241,.35)}
+.t2-sec.t2-goldbg,.t2-sec.t2-goldbg *{--t2-fill:#66FCF1;--t2-on-gold:#06201D;--t2-gold:#66FCF1;--t2-gold-d:#66FCF1;--t2-ink:#EAF2F3;--t2-mute:#9BABAF}
+.t2-sec.t2-goldbg h2,.t2-sec.t2-goldbg p,.t2-sec.t2-goldbg div,.t2-sec.t2-goldbg blockquote{color:#EAF2F3}
+.t2-sec.t2-goldbg>.t2-wrap.t2-narrow{max-width:min(1180px,92vw)}
+.t2-sec.t2-goldbg svg{width:64px;height:48px;fill:#66FCF1;filter:drop-shadow(0 0 18px rgba(102,252,241,.6))}
+.t2-sec.t2-goldbg blockquote{font-weight:600;font-size:clamp(32px,4.6vw,68px);line-height:1.1;letter-spacing:-.035em;margin:28px 0 32px;max-width:20ch}
+.t2-sec.t2-goldbg blockquote+p{font-size:17px;color:#9BABAF;display:flex;align-items:center;gap:14px}
+.t2-sec.t2-goldbg blockquote+p::before{content:'';width:40px;height:2px;background:#66FCF1}
+.t2-sec.t2-goldbg blockquote+p strong{font-weight:600;color:#C7D5D8}
+.t2-sec.t2-goldbg.t2-cta h2{font-size:clamp(34px,4.6vw,66px);max-width:18ch}
+.t2-sec.t2-goldbg .t2-cta-text{font-size:20px;color:#C7D5D8;max-width:52ch}
+.t2-sec.t2-goldbg .t2-btn,.t2-sec.t2-goldbg .t2-btn-navy{background:linear-gradient(135deg,#66FCF1,#45C7BF);color:#06201D!important;box-shadow:0 0 0 1px rgba(102,252,241,.35),0 10px 34px -10px rgba(102,252,241,.6)}
+@media(max-width:700px){.t2-sec.t2-goldbg{padding:64px 0}.t2-sec.t2-goldbg blockquote{max-width:none}}
