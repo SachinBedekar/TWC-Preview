@@ -1,0 +1,372 @@
+/* TWC v2 interactions. No dependencies. Every block checks its elements exist, so this file is safe on any page. */
+(function () {
+	'use strict';
+	var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var $ = function (id) { return document.getElementById(id); };
+	var all = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+	function ready(fn) {
+		if (document.readyState !== 'loading') { fn(); } else { document.addEventListener('DOMContentLoaded', fn); }
+	}
+
+	/* ---------- generic tabs: [data-t2-tabs] > [data-t2-tab] + [data-t2-panel] ---------- */
+	function initTabs() {
+		all('[data-t2-tabs]').forEach(function (box) {
+			var tabs = all('[data-t2-tab]', box).filter(function (t) { return t.closest('[data-t2-tabs]') === box; });
+			var panels = all('[data-t2-panel]', box).filter(function (p) { return p.closest('[data-t2-tabs]') === box; });
+			var timer = null;
+			function show(id, user) {
+				tabs.forEach(function (t) { t.setAttribute('aria-pressed', t.getAttribute('data-t2-tab') === id ? 'true' : 'false'); });
+				panels.forEach(function (p) { p.hidden = p.getAttribute('data-t2-panel') !== id; });
+				if (user && timer) { clearInterval(timer); timer = null; }
+			}
+			tabs.forEach(function (t) {
+				var id = t.getAttribute('data-t2-tab');
+				t.addEventListener('click', function () { show(id, true); });
+				if (t.hasAttribute('data-t2-hover')) { t.addEventListener('mouseenter', function () { show(id, true); }); }
+			});
+			var rotate = parseInt(box.getAttribute('data-t2-rotate'), 10);
+			if (rotate && !reduce && tabs.length > 1) {
+				var i = 0;
+				timer = setInterval(function () { i = (i + 1) % tabs.length; show(tabs[i].getAttribute('data-t2-tab'), false); }, rotate);
+			}
+		});
+	}
+
+	/* ---------- header: mega menu, mobile menu, scroll progress ---------- */
+	function initHeader() {
+		var hdr = $('t2-hdr');
+		if (!hdr) { return; }
+		var btns = all('[data-t2-menu]', hdr);
+		var backdrop = $('t2-backdrop');
+		var burger = $('t2-burger');
+		var nav = $('t2-nav');
+		var open = '';
+		function setMenu(key) {
+			open = key;
+			btns.forEach(function (b) {
+				var k = b.getAttribute('data-t2-menu');
+				b.setAttribute('aria-expanded', k === key ? 'true' : 'false');
+				var p = $('t2-panel-' + k);
+				if (p) { p.hidden = k !== key; }
+			});
+			sync();
+		}
+		function setNav(on) {
+			if (!nav || !burger) { return; }
+			nav.classList.toggle('is-open', on);
+			burger.setAttribute('aria-expanded', on ? 'true' : 'false');
+			var label = $('t2-burger-label');
+			if (label) { label.textContent = on ? 'Close' : 'Menu'; }
+			sync();
+		}
+		function sync() {
+			if (backdrop) { backdrop.hidden = !(open || (nav && nav.classList.contains('is-open'))); }
+		}
+		function closeAll() { setMenu(''); setNav(false); }
+		btns.forEach(function (b) {
+			b.addEventListener('click', function () {
+				var k = b.getAttribute('data-t2-menu');
+				setMenu(open === k ? '' : k);
+			});
+		});
+		if (burger) { burger.addEventListener('click', function () { var on = !nav.classList.contains('is-open'); if (!on) { setMenu(''); } setNav(on); }); }
+		if (backdrop) { backdrop.addEventListener('click', closeAll); }
+		hdr.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeAll(); } });
+		all('a', hdr).forEach(function (a) { a.addEventListener('click', closeAll); });
+
+		var bar = $('t2-progress');
+		if (bar) {
+			var onScroll = function () {
+				var d = document.documentElement;
+				var max = d.scrollHeight - window.innerHeight;
+				bar.style.width = (max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0) + '%';
+			};
+			window.addEventListener('scroll', onScroll, { passive: true });
+			onScroll();
+		}
+	}
+
+	/* ---------- hero: Guess / Calculate ---------- */
+	function initHero() {
+		var g = $('t2-guess'), c = $('t2-calc'), line = $('t2-line'), glow = $('t2-line-glow'), dot = $('t2-dot'), cap = $('t2-caption');
+		if (!g || !c || !line) { return; }
+		var xs = [44, 113, 182, 251, 320, 390];
+		var calcY = [172, 152, 128, 98, 64, 30];
+		var mode = 'guess', touched = false, jit = null;
+		function draw(ys, color, dash) {
+			var pts = ys.map(function (y, i) { return xs[i] + ',' + y; }).join(' ');
+			line.setAttribute('points', pts); glow.setAttribute('points', pts);
+			line.setAttribute('stroke', color); glow.setAttribute('stroke', color); dot.setAttribute('fill', color);
+			line.setAttribute('stroke-dasharray', dash);
+			dot.setAttribute('cy', ys[5]);
+		}
+		function randomYs() {
+			var ys = [150];
+			for (var i = 0; i < 5; i++) { ys.push(Math.round(31 + Math.random() * 154)); }
+			return ys;
+		}
+		function set(m) {
+			mode = m;
+			g.setAttribute('aria-pressed', m === 'guess' ? 'true' : 'false');
+			c.setAttribute('aria-pressed', m === 'calc' ? 'true' : 'false');
+			if (jit) { clearInterval(jit); jit = null; }
+			if (m === 'guess') {
+				draw(randomYs(), '#D3E3E3', '2 13');
+				cap.textContent = 'rankings? impressions? traffic? who knows.';
+				cap.classList.remove('is-calc');
+				if (!reduce) { jit = setInterval(function () { draw(randomYs(), '#D3E3E3', '2 13'); }, 550); }
+			} else {
+				draw(calcY, '#E6D9A0', 'none');
+				cap.textContent = 'bookings + leads + admissions = revenue';
+				cap.classList.add('is-calc');
+			}
+		}
+		g.addEventListener('click', function () { touched = true; set('guess'); });
+		c.addEventListener('click', function () { touched = true; set('calc'); });
+		if (reduce) { set('calc'); return; }
+		set('guess');
+		setTimeout(function () { if (!touched) { set('calc'); } }, 3400);
+	}
+
+	/* ---------- stats count-up ---------- */
+	function initStats() {
+		var els = all('[data-t2-count]');
+		if (!els.length || reduce || !('IntersectionObserver' in window)) { return; }
+		function fmt(el, v) {
+			var target = parseFloat(el.getAttribute('data-t2-count'));
+			var n = target >= 1000 ? Math.round(v).toLocaleString('en-IN') : (target < 10 && v < target ? v.toFixed(1) : String(Math.round(v)));
+			el.textContent = (el.getAttribute('data-t2-pre') || '') + n + (el.getAttribute('data-t2-suf') || '');
+		}
+		var io = new IntersectionObserver(function (entries) {
+			entries.forEach(function (en) {
+				if (!en.isIntersecting) { return; }
+				io.unobserve(en.target);
+				var el = en.target, target = parseFloat(el.getAttribute('data-t2-count')), start = null;
+				function step(ts) {
+					if (start === null) { start = ts; }
+					var t = Math.min(1, (ts - start) / 1500);
+					fmt(el, target * (1 - Math.pow(1 - t, 3)));
+					if (t < 1) { requestAnimationFrame(step); }
+				}
+				requestAnimationFrame(step);
+			});
+		}, { threshold: 0.4 });
+		els.forEach(function (el) { io.observe(el); });
+	}
+
+	/* ---------- chalkboard ---------- */
+	function initBoard() {
+		var svg = $('t2-board');
+		if (!svg) { return; }
+		var line = $('t2-board-line'), glow = $('t2-board-glow'), hint = $('t2-board-hint');
+		var head = $('t2-board-head'), sub = $('t2-board-sub'), cta = $('t2-board-cta');
+		var pts = [], drawing = false;
+		function pt(e) {
+			var r = svg.getBoundingClientRect();
+			return [Math.max(0, Math.min(600, (e.clientX - r.left) / r.width * 600)), Math.max(0, Math.min(320, (e.clientY - r.top) / r.height * 320))];
+		}
+		function render() {
+			var s = pts.map(function (q) { return q[0].toFixed(0) + ',' + q[1].toFixed(0); }).join(' ');
+			line.setAttribute('points', s); glow.setAttribute('points', s);
+			hint.setAttribute('opacity', pts.length ? '0' : '0.5');
+			var h = 'Draw the growth you want.', t = 'Drag across the board from today to 12 months out. We will show you where we have delivered it.', show = false;
+			if (pts.length) {
+				var a = pts[0], z = pts[pts.length - 1];
+				if (pts.length < 6 || z[0] - a[0] < 60) {
+					h = 'Keep going.'; t = 'Drag from left to right, all the way across the board.';
+				} else {
+					var g = Math.round(((320 - z[1]) / Math.max(12, 320 - a[1]) - 1) * 100);
+					if (g <= 0) {
+						h = 'That line goes down.'; t = 'You do not need an agency for that. Wipe the board and aim higher.';
+					} else {
+						var m = g <= 60 ? 'The Fern Hotels: 38% more direct room night revenue, year on year.' : (g <= 220 ? 'Turtlemint: 150% transaction growth, with a 66% drop in cost per acquisition.' : (g <= 420 ? 'Kotak Mutual Fund: 321% growth in organic clicks.' : 'MintPro: 566% lead growth.'));
+						h = 'You drew +' + g + '%.'; t = 'Closest result we have delivered: ' + m; show = true;
+					}
+				}
+			}
+			head.textContent = h; sub.textContent = t; cta.hidden = !show;
+		}
+		svg.addEventListener('pointerdown', function (e) {
+			try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+			drawing = true; pts = [pt(e)]; render();
+		});
+		svg.addEventListener('pointermove', function (e) { if (drawing) { pts.push(pt(e)); render(); } });
+		['pointerup', 'pointercancel'].forEach(function (ev) { svg.addEventListener(ev, function () { drawing = false; }); });
+		all('[data-t2-preset]').forEach(function (b) {
+			b.addEventListener('click', function () {
+				var g = parseInt(b.getAttribute('data-t2-preset'), 10);
+				pts = [];
+				for (var k = 0; k <= 30; k++) { var t = k / 30; pts.push([40 + 520 * t, 320 - (50 + 50 * (g / 100) * Math.pow(t, 1.7))]); }
+				drawing = false; render();
+			});
+		});
+		var clear = $('t2-board-clear');
+		if (clear) { clear.addEventListener('click', function () { pts = []; drawing = false; render(); }); }
+	}
+
+	/* ---------- AI answer simulator ---------- */
+	function initAi() {
+		var input = $('t2-ai-brand'), cats = $('t2-ai-cats'), catOut = $('t2-ai-cat');
+		if (!input || !cats) { return; }
+		input.addEventListener('input', function () {
+			var v = input.value.trim() || 'Your brand';
+			all('.t2-ai-name').forEach(function (n) { n.textContent = v; });
+		});
+		all('button', cats).forEach(function (b) {
+			b.addEventListener('click', function () {
+				all('button', cats).forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+				catOut.textContent = b.getAttribute('data-cat');
+			});
+		});
+	}
+
+	/* ---------- hotel OTA calculator ---------- */
+	function initCalc() {
+		var box = $('t2-calc-box');
+		if (!box) { return; }
+		var ids = ['rooms', 'occ', 'adr', 'share', 'comm'], el = {};
+		ids.forEach(function (k) { el[k] = $('t2-c-' + k); });
+		function inr(v) { return v >= 10000000 ? '₹' + (v / 10000000).toFixed(2) + ' Cr' : '₹' + (v / 100000).toFixed(1) + ' lakh'; }
+		function update() {
+			var v = {};
+			ids.forEach(function (k) {
+				v[k] = Number(el[k].value);
+				var out = box.querySelector('output[for="t2-c-' + k + '"]');
+				if (out) { out.textContent = (el[k].getAttribute('data-pre') || '') + v[k].toLocaleString('en-IN') + (el[k].getAttribute('data-suf') || ''); }
+			});
+			var nights = v.rooms * 365 * (v.occ / 100);
+			$('t2-c-cost').textContent = inr(nights * (v.share / 100) * v.adr * (v.comm / 100));
+			$('t2-c-save').textContent = inr(nights * 0.05 * v.adr * (v.comm / 100));
+		}
+		ids.forEach(function (k) { el[k].addEventListener('input', update); });
+		update();
+	}
+
+	/* ---------- case study filter ---------- */
+	function initFilters() {
+		var bar = $('t2-filters'), list = $('t2-cases');
+		if (!bar || !list) { return; }
+		all('button', bar).forEach(function (b) {
+			b.addEventListener('click', function () {
+				var f = b.getAttribute('data-filter');
+				all('button', bar).forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+				all('.t2-case', list).forEach(function (c) { c.hidden = !(f === 'All' || c.getAttribute('data-cat') === f); });
+			});
+		});
+	}
+
+	/* ---------- blog post: table of contents built from the article's H2s ---------- */
+	function initToc() {
+		var toc = $('t2-toc'), list = $('t2-toc-list');
+		if (!toc || !list) { return; }
+		var heads = all('.t2-prose h2');
+		if (heads.length < 2) { return; }
+		heads.forEach(function (h, i) {
+			if (!h.id) { h.id = 't2-h-' + (i + 1); }
+			h.style.scrollMarginTop = '100px';
+			var li = document.createElement('li'), a = document.createElement('a');
+			a.href = '#' + h.id;
+			a.textContent = h.textContent;
+			li.appendChild(a); list.appendChild(li);
+		});
+		toc.hidden = false;
+	}
+
+	ready(function () { initTabs(); initHeader(); initHero(); initStats(); initBoard(); initAi(); initCalc(); initFilters(); initToc(); });
+})();
+
+/* ---------- 2.7.0: context calculators (one engine for every page) ---------- */
+(function () {
+	'use strict';
+	function fmtMoney(v, box) {
+		var cur = box.getAttribute('data-cur'), sym = box.getAttribute('data-sym') || '';
+		var neg = v < 0, a = Math.abs(v), s;
+		if (cur === 'INR') {
+			if (a >= 10000000) { s = (a / 10000000).toFixed(2) + ' Cr'; }
+			else if (a >= 100000) { s = (a / 100000).toFixed(1) + ' lakh'; }
+			else { s = Math.round(a).toLocaleString('en-IN'); }
+		} else {
+			if (a >= 1000000) { s = (a / 1000000).toFixed(2) + 'M'; }
+			else if (a >= 10000) { s = (a / 1000).toFixed(1) + 'k'; }
+			else { s = Math.round(a).toLocaleString('en-GB'); }
+		}
+		return (neg ? '-' : '') + sym + s;
+	}
+	function num(v) { return Math.round(v).toLocaleString('en-IN'); }
+	var F = {
+		hotel: function (v, m) {
+			var n = v.rooms * 365 * (v.occ / 100);
+			return [m(n * (v.share / 100) * v.adr * (v.comm / 100)), m(n * 0.05 * v.adr * (v.comm / 100))];
+		},
+		bfsi: function (v, m) {
+			var leads = v.spend / v.cpl, funded = leads * (v.rate / 100);
+			return [funded > 0 ? m(v.spend / funded) : '-', '+' + num(leads * 0.05 * 12)];
+		},
+		education: function (v, m) {
+			var enq = v.spend / v.cpe, adm = enq * (v.conv / 100);
+			return [adm > 0 ? m(v.spend / adm) : '-', m(enq * 0.01 * v.fee)];
+		},
+		ecommerce: function (v, m) {
+			var unit = (v.margin - v.costs) / 100;
+			var be = unit > 0 ? (1 / unit).toFixed(2) + 'x' : 'Not reachable';
+			var per100 = 100 * v.roas * unit - 100;
+			return [be, (per100 >= 0 ? '+' : '') + m(per100)];
+		},
+		local: function (v, m) {
+			var cust = v.searches * (v.ctr / 100) * (v.close / 100);
+			return [m(cust * v.value * 12), num(cust)];
+		},
+		seo: function (v, m) {
+			var clicks = v.searches * (v.ctr / 100);
+			return [m(clicks * (v.conv / 100) * v.value * 12), m(clicks * v.cpc * 12)];
+		},
+		paid: function (v, m) {
+			var clicks = v.budget / v.cpc, cust = clicks * (v.conv / 100) * (v.close / 100);
+			return [cust > 0 ? m(v.budget / cust) : '-', (cust * v.value / v.budget).toFixed(1) + 'x'];
+		},
+		cro: function (v, m) {
+			var extra = v.visitors * (v.conv / 100) * (v.lift / 100);
+			return [m(extra * v.value * 12), '+' + num(extra)];
+		}
+	};
+	function init(box) {
+		var type = box.getAttribute('data-calc'), fn = F[type];
+		if (!fn) { return; }
+		var ins = box.querySelectorAll('input[data-k]');
+		var a = box.querySelector('[data-o="a"]'), b = box.querySelector('[data-o="b"]');
+		function m(x) { return fmtMoney(x, box); }
+		function update() {
+			var v = {};
+			Array.prototype.forEach.call(ins, function (i) {
+				var val = Number(i.value);
+				v[i.getAttribute('data-k')] = val;
+				var out = box.querySelector('output[for="' + i.id + '"]');
+				if (out) {
+					var pre = i.getAttribute('data-pre') || '', suf = i.getAttribute('data-suf') || '';
+					out.textContent = pre ? m(val) : (val % 1 ? val.toFixed(1) : val.toLocaleString('en-IN')) + suf;
+				}
+			});
+			var r = fn(v, m);
+			a.textContent = r[0];
+			b.textContent = r[1];
+		}
+		Array.prototype.forEach.call(ins, function (i) { i.addEventListener('input', update); });
+		update();
+	}
+	function tabs(sec) {
+		var btns = sec.querySelectorAll('[data-calc-tab]');
+		Array.prototype.forEach.call(btns, function (btn) {
+			btn.addEventListener('click', function () {
+				var t = btn.getAttribute('data-calc-tab');
+				Array.prototype.forEach.call(btns, function (o) { o.setAttribute('aria-selected', o === btn ? 'true' : 'false'); });
+				Array.prototype.forEach.call(sec.querySelectorAll('.t2-calc'), function (c) { c.hidden = c.getAttribute('data-calc') !== t; });
+			});
+		});
+	}
+	function go() {
+		Array.prototype.forEach.call(document.querySelectorAll('.t2-calc[data-calc]'), init);
+		Array.prototype.forEach.call(document.querySelectorAll('.t2-calc-sec'), tabs);
+	}
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go); } else { go(); }
+}());
